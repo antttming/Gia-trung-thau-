@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Tra giá trúng thầu nhãn khoa",
+  "version": "1.2",
+  "description": "Tra nhanh giá trúng thầu nhãn khoa toàn quốc từ 2024 (offline), tự quét kết quả mới trên muasamcong.",
+  "permissions": ["storage", "unlimitedStorage", "alarms"],
+  "host_permissions": ["https://muasamcong.mof.gov.vn/*"],
+  "background": { "service_worker": "bg.js" },
+  "action": { "default_title": "Tra giá trúng thầu", "default_icon": "icon.png" },
+  "icons": { "128": "icon.png" },
+  "content_scripts": [
+    { "matches": ["https://muasamcong.mof.gov.vn/*"], "js": ["rules.js", "cls.js", "scan.js"], "world": "MAIN", "run_at": "document_idle" },
+    { "matches": ["https://muasamcong.mof.gov.vn/*"], "js": ["bridge.js"], "run_at": "document_idle" }
+  ]
+}
