@@ -11,7 +11,7 @@
     misc: /hoạt huyết|ly giải|kính hiển vi (2|hai|ba|3) mắt|kính hiển vi sinh học|bệnh án|ấn phẩm|tư vấn|lọ |ống nghiệm|ống đong|cốc |pipet|nẹp|vít |xi măng|mạch vành|can thiệp mạch/iu,
     chop: /^phaco chop|^chopper/iu, ttMay: /^(thủy|thuỷ) tinh thể (máy|đo)/iu, nhuom: /nhuộm bao|trypan/iu, kat: /kính áp tròng/iu,
     accCtx: /phaco|dịch kính|nội nhãn|mắt|nhãn|sleeve|i\/a|constellation|centurion|infiniti|stellaris|cassette|cát xét|giác mạc|hiển vi phẫu thuật|icare|lumera|khúc xạ|võng mạc|đáy mắt|đèn khe|opmi|củng mạc|sinh hiển vi/iu,
-    bong: /^(bóng đèn|túi bọc|dây dẫn sáng|đầu phát quang|gaz|gas cho)/iu, bongCtx: /sinh hiển vi|lasik|laser|máy|chandelier|nội nhãn|củng mạc/iu,
+    bong: /^(bóng đèn|túi bọc|dây dẫn sáng|đầu phát quang|gaz|gas cho)/iu, bongCtx: /sinh hiển vi|lasik|chandelier|nội nhãn|củng mạc|đèn khe|phaco|mắt|nhãn|võng mạc|dịch kính|hiển vi phẫu thuật|opmi|lumera|khúc xạ|giác mạc/iu,
     vt2: /fluorescein|sf6|c3f8|nhuộm màng/iu, shv: /sinh hiển vi|slit lamp/iu, pt: /phẫu thuật/iu,
     hpmc: re(b('\\be ?\\d{1,2}\\b|\\bk ?\\d{2,3}m?\\b')), pm: /phaco|mắt|nhãn/iu,
     daoX: /tay cầm|máy|hệ thống/iu, eqAcc: /kính áp tròng|dùng cho (hệ thống|máy)|thay thế|linh kiện/iu,
@@ -25,7 +25,7 @@
     if (P.IOLstart.test(nm) && !X.ttMay.test(nm)) return 'Thủy tinh thể';
     if (X.nhuom.test(nm) || X.kat.test(nm)) return 'Vật tư mắt khác';
     if ((P.ACC.test(nm) || P.ACCmay.test(nm)) && X.accCtx.test(nm)) return 'Phụ kiện máy';
-    if (X.bong.test(nm) && X.bongCtx.test(nm)) return 'Phụ kiện máy';
+    if (X.bong.test(nm) && X.bongCtx.test(nm) && !/sinh hóa|sinh hoá|đo quang|quang phổ|xét nghiệm|kính hiển vi (0?2|hai|3|ba) mắt|kính hiển vi sinh học/iu.test(nm)) return 'Phụ kiện máy';
     if (X.vt2.test(nm)) return 'Vật tư mắt khác';
     if (P.DCstart.test(nm) && P.EYEctx.test(full) && !P.G4not.test(nm.replace(X.tt, ''))) return 'Dụng cụ';
     if (X.shv.test(nm) && !X.pt.test(nm)) return 'Thiết bị';

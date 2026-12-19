@@ -146,17 +146,25 @@ $('more').addEventListener('click', render);
 document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
 document.querySelectorAll('.hint b').forEach(b => b.addEventListener('click', () => { $('q').value = b.dataset.q || ''; $('qc').value = b.dataset.c || ''; $('fg').value = b.dataset.g ?? ''; $('fh').value = ''; run(); }));
 
-function showStatus(s, last) {
-  if (!hasChrome) { $('upd').hidden = true; $('ust').textContent = 'Bản web: dữ liệu cập nhật theo bản phát hành trên GitHub.'; return; }
-  const run_ = s && s.running;
-  $('upd').disabled = !!run_; $('upd').textContent = run_ ? 'Đang quét…' : 'Cập nhật';
-  $('ust').textContent = s && s.msg ? s.msg : `Tự quét KQ mới lúc 12:30 hằng ngày khi Chrome đang mở. Đã quét đến ${dmy(last || '2026-11-27')}.`;
+// Dữ liệu mới: exten MSC (v2.22) quét KQ hằng ngày -> Google Sheet công khai -> web đọc bằng JSONP (gviz), không cần Claude.
+const SHEET_ID = '1SoH-hrrhOz64q6rDGxko5c2C9gBPTx91nUQFsumkeHY';
+function loadSheet() {
+  return new Promise(res => {
+    const cb = '__tgSheet' + Date.now(), s = document.createElement('script'), done = v => { delete window[cb]; s.remove(); res(v); };
+    const to = setTimeout(() => done(null), 20000);
+    window[cb] = j => { clearTimeout(to); try {
+      const rows = (((j || {}).table || {}).rows || []).map(x => (x.c || []).map(c => c && c.v != null ? String(c.v) : ''));
+      done(rows.filter(r => r.length >= 18 && /^\d{4}-\d{2}-\d{2}/.test(r[0]) && r[1] && +r[5] > 0).map(r => {
+        const o = r.slice(0, 18); o[5] = +o[5]; o[7] = o[7] !== '' && isFinite(+o[7]) ? +o[7] : o[7]; return o; }));
+    } catch (e) { done(null); } };
+    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&tq=${encodeURIComponent('select *')}&_=${Date.now()}`;
+    s.onerror = () => { clearTimeout(to); done(null); }; document.head.appendChild(s);
+  });
 }
-$('upd').addEventListener('click', () => {
-  if (!hasChrome) { $('ust').textContent = 'Chỉ cập nhật được khi mở trong extension.'; return; }
-  chrome.runtime.sendMessage({ t: 'scan' }, r => { if (r && !r.ok) $('ust').textContent = r.msg; });
-});
-
+function showStatus(n, ok) {
+  $('upd').hidden = true;
+  $('ust').textContent = ok ? `Dữ liệu mới tự về hằng ngày từ exten MSC (đã có ${vn(n)} dòng mới).` : 'Chưa tải được phần dữ liệu mới (Google Sheet) – đang dùng dữ liệu gốc.';
+}
 const thmLbl = () => { $('thm').textContent = document.documentElement.dataset.theme === 'light' ? 'Nền tối' : 'Nền sáng'; };
 thmLbl();
 $('thm').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('tgTheme', t); } catch (e) {} thmLbl(); });
@@ -185,14 +193,12 @@ $('xls').addEventListener('click', () => {
     base = await (await fetch('data.json')).json();
     GR = base.m.groups;
     $('fg').innerHTML = '<option value="">Mọi nhóm hàng</option>' + GR.map((g, i) => `<option value="${i}">${esc(g)}</option>`).join('');
-    const st = hasChrome ? await chrome.storage.local.get(['extra', 'status', 'last']) : {};
-    build(st.extra); provOpts(); showStatus(st.status, st.last);
+    build([]); provOpts();
     $('ft').innerHTML = `Nguồn: muasamcong, kết quả LCNT hàng hóa có TBMT đăng từ 01/01/2024. Thời gian = tháng phê duyệt kết quả. Giá là đơn giá trúng (VND).<br>Nhóm hàng: Thiết bị (máy khám + máy mổ), Thủy tinh thể, Dịch nhầy, Dao mổ, Dụng cụ (dùng lại), Phụ kiện máy (tay cầm/tay dao phaco, đầu típ, sleeve, cassette…), Vật tư mắt khác (chỉ khâu mắt, nhuộm bao, vòng căng bao…). Tỉnh theo 34 tỉnh mới; G7 = Mỹ, Nhật, Đức, Anh, Pháp, Ý, Canada.`;
     run(); $('q').focus();
-    if (hasChrome) chrome.storage.onChanged.addListener(async ch => {
-      if (ch.status) { const s = await chrome.storage.local.get(['last']); showStatus(ch.status.newValue, s.last); }
-      if (ch.extra) { build(ch.extra.newValue); provOpts(); run(); }
-    });
+    const extra = await loadSheet();
+    if (extra && extra.length) { build(extra); provOpts(); run(); }
+    showStatus(D.added, !!extra);
   } catch (e) { $('sub').textContent = 'Không tải được dữ liệu: ' + e.message; }
 })();
 }
