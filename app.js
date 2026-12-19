@@ -147,6 +147,7 @@ document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click
 document.querySelectorAll('.hint b').forEach(b => b.addEventListener('click', () => { $('q').value = b.dataset.q || ''; $('qc').value = b.dataset.c || ''; $('fg').value = b.dataset.g ?? ''; $('fh').value = ''; run(); }));
 
 function showStatus(s, last) {
+  if (!hasChrome) { $('upd').hidden = true; $('ust').textContent = 'Bản web: dữ liệu cập nhật theo bản phát hành trên GitHub.'; return; }
   const run_ = s && s.running;
   $('upd').disabled = !!run_; $('upd').textContent = run_ ? 'Đang quét…' : 'Cập nhật';
   $('ust').textContent = s && s.msg ? s.msg : `Tự quét KQ mới lúc 12:30 hằng ngày khi Chrome đang mở. Đã quét đến ${dmy(last || '2026-11-27')}.`;
